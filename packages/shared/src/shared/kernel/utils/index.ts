@@ -1,7 +1,4 @@
-/**
- * Shared Kernel - Utilities
- * Common utility functions and types
- */
+import { Encryption, encryption } from './encryption';
 
 // ============================================================================
 // Date/Time Utilities
@@ -192,4 +189,5 @@ export const Utils = {
   decodeCursor,
   sanitizeString,
   sanitizeHtml,
+  encryption,
 } as const;

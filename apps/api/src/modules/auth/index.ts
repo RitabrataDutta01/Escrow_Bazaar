@@ -10,6 +10,7 @@ import { redis } from '../../shared/infrastructure/cache';
 import { getConfig } from '../../config/schema';
 import { UserId, Email } from '@escrow-pigeon/shared';
 import { AppError, UnauthorizedError, ValidationError } from '@escrow-pigeon/shared';
+import { encryption } from '@escrow-pigeon/shared';
 import * as otp from 'otplib';
 
 // ============================================================================
@@ -332,10 +333,13 @@ export class AuthService {
     const qrCode = getMFAUri(secret, user.email);
     const recoveryCodes = generateMFARecoveryCodes();
 
+    const config = getConfig();
+    const encryptedSecret = await encryption.encrypt(secret, config.auth.encryptionKey);
+
     await prisma.user.update({
       where: { id: userId },
       data: {
-        mfaSecret: secret,
+        mfaSecret: encryptedSecret,
         mfaEnabled: false,
       },
     });
@@ -349,7 +353,10 @@ export class AuthService {
       throw new ValidationError('MFA not set up');
     }
 
-    if (!verifyMFAToken(user.mfaSecret, code)) {
+    const config = getConfig();
+    const decryptedSecret = await encryption.decrypt(user.mfaSecret, config.auth.encryptionKey);
+
+    if (!verifyMFAToken(decryptedSecret, code)) {
       throw new UnauthorizedError('Invalid MFA code');
     }
 
