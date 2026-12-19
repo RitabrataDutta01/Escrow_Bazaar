@@ -306,7 +306,7 @@ export class AuthService {
     if (!user) return;
 
     const token = await createPasswordResetToken(user.id);
-    console.log(`Password reset token for ${email}: ${token}`);
+    // Token sent via email only (Resend integration) - no logging
   }
 
   static async resetPassword(token: string, password: string): Promise<void> {
