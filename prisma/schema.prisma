@@ -146,6 +146,37 @@ enum NotificationType {
 }
 
 // ============================================================================
+// NEW ENUMS FOR P0-01 / P1-03
+// ============================================================================
+
+enum UserRole {
+  USER
+  ADMIN
+  MODERATOR
+  SUPPORT
+}
+
+enum NotificationChannel {
+  EMAIL
+  IN_APP
+  PUSH
+}
+
+enum FeeRuleType {
+  PERCENTAGE
+  FIXED
+  TIERED
+}
+
+enum PayoutScheduleStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+// ============================================================================
 // CORE TABLES
 // ============================================================================
 
@@ -164,6 +195,7 @@ model User {
   locale               String            @default("en")
   timezone             String            @default("UTC")
   currency             String            @default("USD") @db.Char(3)
+  role                 UserRole          @default(USER)
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
   deletedAt            DateTime?
@@ -175,12 +207,16 @@ model User {
   reviewsAsReviewee    Review[]          @relation("ReviewReviewee")
   payouts              Payout[]
   disputesOpened       Dispute[]         @relation("DisputeOpenedBy")
+  disputesAssigned     Dispute[]         @relation("DisputeAssignedReviewer")
   disputeEvidence      DisputeEvidence[]
   notifications        Notification[]
   sessions             Session[]
   verificationRequests VerificationRequest[]
+  stripeAccount        StripeAccount?
+  notificationPreference NotificationPreference?
+  adminActions         AdminAction[]
 
-  @@index([email], where: { deletedAt: null })
+  @@index([email])
   @@index([verificationTier])
   @@map("users")
 }
@@ -247,13 +283,13 @@ model Deal {
   payouts              Payout[]
   ledgerEntries        LedgerEntry[]
   disputes             Dispute[]
+  reviews              Review[]       @relation("DealReviews")
   timelineEvents       DealTimelineEvent[]
 
-  @@index([buyerId], where: { deletedAt: null })
-  @@index([sellerId], where: { deletedAt: null })
-  @@index([state], where: { deletedAt: null })
-  @@index([listingId], where: { listingId: { not: null } })
-  @@constraint("different_parties", check: "buyer_id <> seller_id")
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([state])
+  @@index([listingId])
   @@map("deals")
 }
 
@@ -309,7 +345,6 @@ model Evidence {
 
   @@index([dealId])
   @@index([milestoneId])
-  @@constraint("evidence_has_content", check: "jsonb_array_length(files_json) > 0 OR text IS NOT NULL")
   @@map("evidence")
 }
 
@@ -374,8 +409,27 @@ model Payout {
 
   @@index([dealId])
   @@index([sellerId])
-  @@index([state, scheduledFor], where: { state: { in: [PENDING, SCHEDULED] } })
+  @@index([state, scheduledFor])
   @@map("payouts")
+}
+
+model StripeAccount {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeAccountId String   @unique
+  status          String   @default("PENDING")
+  capabilities    Json     @default("{}")
+  chargesEnabled  Boolean  @default(false)
+  payoutsEnabled  Boolean  @default(false)
+  requirements    Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  payoutSchedules PayoutSchedule[]
+
+  @@index([userId])
+  @@map("stripe_accounts")
 }
 
 model LedgerEntry {
@@ -397,7 +451,6 @@ model LedgerEntry {
   @@index([dealId, createdAt])
   @@index([paymentId])
   @@index([payoutId])
-  @@constraint("valid_party", check: "(payment_id IS NOT NULL AND payout_id IS NULL) OR (payment_id IS NULL AND payout_id IS NOT NULL) OR (payment_id IS NULL AND payout_id IS NULL)")
   @@map("ledger_entries")
 }
 
@@ -416,7 +469,7 @@ model Dispute {
   state                DisputeState    @default(OPEN)
   evidenceDeadline     DateTime
   assignedReviewerId   String?
-  assignedReviewer     User?           @relation(fields: [assignedReviewerId], references: [id])
+  assignedReviewer     User?           @relation("DisputeAssignedReviewer", fields: [assignedReviewerId], references: [id])
   assignedAt           DateTime?
   decision             DisputeDecision?
   decisionRationale    String?
@@ -433,8 +486,8 @@ model Dispute {
 
   @@index([dealId])
   @@index([state])
-  @@index([assignedReviewerId], where: { state: "UNDER_REVIEW" })
-  @@unique([dealId], where: { state: { notIn: [FINAL, CANCELLED] } })
+  @@index([assignedReviewerId])
+  @@unique([dealId])
   @@map("disputes")
 }
 
@@ -497,22 +550,24 @@ model Listing {
   deletedAt       DateTime?
 
   deals           Deal[]
-  reviews         Review[]
+  reviews         Review[]       @relation("ListingReviews")
 
-  @@index([sellerId], where: { deletedAt: null })
-  @@index([categoryId], where: { state: "PUBLISHED" })
-  @@index([publishedAt], where: { state: "PUBLISHED" })
+  @@index([sellerId])
+  @@index([categoryId])
+  @@index([publishedAt])
   @@map("listings")
 }
 
 model Review {
   id          String     @id @default(uuid())
-  dealId      String
-  deal        Deal       @relation(fields: [dealId], references: [id])
   reviewerId  String
   reviewer    User       @relation("ReviewReviewer", fields: [reviewerId], references: [id])
   revieweeId  String
   reviewee    User       @relation("ReviewReviewee", fields: [revieweeId], references: [id])
+  listingId   String?
+  listing     Listing?   @relation("ListingReviews", fields: [listingId], references: [id])
+  dealId      String
+  deal        Deal       @relation("DealReviews", fields: [dealId], references: [id])
   rating      Int
   comment     String?
   isVerified  Boolean    @default(true)
@@ -521,7 +576,6 @@ model Review {
 
   @@unique([dealId, reviewerId])
   @@index([revieweeId])
-  @@constraint("different_parties", check: "reviewer_id <> reviewee_id")
   @@map("reviews")
 }
 
@@ -540,7 +594,7 @@ model Notification {
   readAt    DateTime?
   createdAt DateTime       @default(now())
 
-  @@index([userId, readAt], where: { readAt: null })
+  @@index([userId, readAt])
   @@index([createdAt])
   @@map("notifications")
 }
@@ -565,10 +619,11 @@ model DomainEvent {
   eventVersion    Int      @default(1)
   payloadJson     Json
   metadataJson    Json     @default("{}")
+  correlationId   String?  // For correlation index
   createdAt       DateTime @default(now())
 
   @@index([aggregateType, aggregateId, id])
-  @@index([metadataJson], map: "idx_domain_events_correlation", fields: [(metadataJson->>'correlationId')])
+  @@index([correlationId])
   @@index([createdAt])
   @@map("domain_events")
 }
@@ -581,7 +636,7 @@ model IdempotencyKey {
   createdAt      DateTime @default(now())
   expiresAt      DateTime
 
-  @@index([expiresAt], where: { expiresAt: { lt: "now()" } })
+  @@index([expiresAt])
   @@map("idempotency_keys")
 }
 
@@ -600,4 +655,75 @@ model AuditLog {
   @@index([resource, resourceId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+// ============================================================================
+// NEW MODELS FOR P0-01 / P1-03
+// ============================================================================
+
+model NotificationPreference {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailEnabled  Boolean  @default(true)
+  inAppEnabled  Boolean  @default(true)
+  pushEnabled   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("notification_preferences")
+}
+
+model FeeRule {
+  id              String   @id @default(uuid())
+  name            String
+  type            FeeRuleType
+  value           Int      // basis points for percentage, cents for fixed
+  currency        String   @db.Char(3)
+  minAmountCents  BigInt?
+  maxAmountCents  BigInt?
+  appliesTo       String[] // category IDs, deal types
+  priority        Int      @default(0)
+  isActive        Boolean  @default(true)
+  effectiveFrom   DateTime @default(now())
+  effectiveTo     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("fee_rules")
+}
+
+model AdminAction {
+  id          String   @id @default(uuid())
+  adminId     String
+  admin       User     @relation(fields: [adminId], references: [id])
+  action      String
+  targetId    String?
+  targetType  String
+  reason      String?
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  @@index([adminId])
+  @@index([targetId])
+  @@index([createdAt])
+  @@map("admin_actions")
+}
+
+model PayoutSchedule {
+  id                String   @id @default(uuid())
+  stripeAccountId   String
+  stripeAccount     StripeAccount @relation(fields: [stripeAccountId], references: [id])
+  scheduledAt       DateTime
+  amountCents       BigInt
+  currency          String   @db.Char(3)
+  status            PayoutScheduleStatus @default(PENDING)
+  processedAt       DateTime?
+  failureReason     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([stripeAccountId])
+  @@index([scheduledAt])
+  @@map("payout_schedules")
 }
