@@ -2,11 +2,19 @@
   "name": "@escrow-pigeon/config",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "main": "index.js",
   "files": [
     "eslint",
     "typescript",
     "tailwind",
     "prettier"
-  ]
+  ],
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.4",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "typescript-eslint": "^8.76.0"
+  }
 }
