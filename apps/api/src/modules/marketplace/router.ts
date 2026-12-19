@@ -79,7 +79,7 @@ export const marketplaceRouter = router({
         currency: z.string().length(3).default('USD'),
         images: z.array(z.string().url()).max(10).default([]),
         tags: z.array(z.string().max(30)).max(20).default([]),
-        metadata: z.record(z.any()).default({}),
+        metadata: z.record(z.any()).max(20).default({}),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -100,7 +100,7 @@ export const marketplaceRouter = router({
         currency: z.string().length(3).optional(),
         images: z.array(z.string().url()).max(10).optional(),
         tags: z.array(z.string().max(30)).max(20).optional(),
-        metadata: z.record(z.any()).optional(),
+        metadata: z.record(z.any()).max(20).optional(),
         status: z.nativeEnum(ListingStatus).optional(),
       })
     )

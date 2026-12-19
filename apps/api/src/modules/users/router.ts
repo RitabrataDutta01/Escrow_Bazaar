@@ -31,7 +31,7 @@ const submitVerificationDocsSchema = z.object({
     name: z.string(),
     size: z.number().positive(),
     mimeType: z.string(),
-  })).min(1),
+  })).min(1).max(10),
 });
 
 const updateNotificationPreferencesSchema = z.object({
