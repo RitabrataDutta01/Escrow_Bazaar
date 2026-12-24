@@ -1,6 +1,6 @@
 import { prisma } from '../../shared/infrastructure/database';
 import { TRPCError } from '@trpc/server';
-import { ListingStatus, ListingType, Prisma } from '@prisma/client';
+import { ListingStatus, ListingType, Prisma } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * MarketplaceService - Handles marketplace listings, search, categories, and reviews

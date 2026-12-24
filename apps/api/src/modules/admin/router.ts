@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { router, adminProcedure } from '../../shared/api/trpc';
 import { adminService, AdminFilters } from './index';
-import { UserRole } from '@prisma/client';
+import { UserRole } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * adminRouter - tRPC procedures for platform administration
@@ -124,7 +124,7 @@ export const adminRouter = router({
         currency: z.string().length(3).default('USD'),
         minAmountCents: z.number().min(0).optional(),
         maxAmountCents: z.number().min(0).optional(),
-        appliesTo: z.array(z.string()).default([]),
+        appliesTo: z.array(z.string()).max(20).default([]),
         priority: z.number().default(0),
       })
     )
@@ -145,7 +145,7 @@ export const adminRouter = router({
         currency: z.string().length(3).optional(),
         minAmountCents: z.number().min(0).optional(),
         maxAmountCents: z.number().min(0).optional(),
-        appliesTo: z.array(z.string()).optional(),
+        appliesTo: z.array(z.string()).max(20).optional(),
         priority: z.number().optional(),
         isActive: z.boolean().optional(),
       })

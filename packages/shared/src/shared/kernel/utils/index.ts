@@ -3,6 +3,8 @@
  * Common utility functions and types
  */
 
+import { Encryption, encryption } from './encryption';
+
 // ============================================================================
 // Date/Time Utilities
 // ============================================================================
@@ -183,6 +185,8 @@ export function sanitizeHtml(input: string): string {
 // Export all
 // ============================================================================
 
+export { Encryption, encryption };
+
 export const Utils = {
   DateTime,
   UUID,
@@ -192,4 +196,5 @@ export const Utils = {
   decodeCursor,
   sanitizeString,
   sanitizeHtml,
+  encryption,
 } as const;

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { router, protectedProcedure, adminProcedure } from '../../shared/api/trpc';
 import { disputesService, DisputeFilters } from './index';
-import { DisputeStatus, DisputeResolution } from '@prisma/client';
+import { DisputeStatus, DisputeResolution } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * disputesRouter - tRPC procedures for dispute management

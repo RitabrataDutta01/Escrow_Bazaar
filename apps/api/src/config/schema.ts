@@ -27,6 +27,7 @@ export const configSchema = z.object({
     cookieSecure: z.coerce.boolean().default(false),
     sessionTtlDays: z.coerce.number().default(14),
     sessionIdleTtlMinutes: z.coerce.number().default(30),
+    encryptionKey: z.string().min(44), // Base64-encoded 32-byte key
   }),
   email: z.object({
     apiKey: z.string().startsWith('re_'),

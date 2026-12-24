@@ -1,6 +1,6 @@
 import { prisma } from '../../shared/infrastructure/database';
 import { TRPCError } from '@trpc/server';
-import { NotificationType, NotificationChannel, Prisma } from '@prisma/client';
+import { NotificationType, NotificationChannel, Prisma } from '@escrow-pigeon/api/generated/prisma';
 import { getConfig } from '../../config/schema';
 import { Resend } from 'resend';
 

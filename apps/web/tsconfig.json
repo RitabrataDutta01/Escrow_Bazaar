@@ -3,7 +3,6 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "baseUrl": ".",
     "paths": {
       "@escrow-pigeon/shared/*": ["../../packages/shared/src/*"],
       "@escrow-pigeon/ui/*": ["../../packages/ui/src/*"],
