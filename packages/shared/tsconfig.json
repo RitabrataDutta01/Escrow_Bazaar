@@ -3,7 +3,6 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "baseUrl": ".",
     "composite": true,
     "tsBuildInfoFile": "node_modules/.cache/tsbuildinfo.shared.json"
   },

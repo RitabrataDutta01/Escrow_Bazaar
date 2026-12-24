@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { router, adminProcedure } from '../../shared/api/trpc';
 import { adminService, AdminFilters } from './index';
-import { UserRole } from '@prisma/client';
+import { UserRole } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * adminRouter - tRPC procedures for platform administration

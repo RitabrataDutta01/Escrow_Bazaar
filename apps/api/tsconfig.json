@@ -3,15 +3,15 @@
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src",
-    "baseUrl": ".",
     "paths": {
-      "@escrow-pigeon/shared/*": ["../../packages/shared/src/*"],
       "@escrow-pigeon/ui/*": ["../../packages/ui/src/*"],
-      "@escrow-pigeon/config/*": ["../../packages/config/*"]
+      "@escrow-pigeon/config/*": ["../../packages/config/*"],
+      "@escrow-pigeon/api/generated/prisma": ["./generated/prisma"],
+      "@escrow-pigeon/api/generated/prisma/*": ["./generated/prisma/*"]
     },
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src/**/*", "prisma/**/*"],
+  "include": ["src/**/*", "prisma/**/*", "generated/**/*"],
   "references": [
     { "path": "../../packages/shared" },
     { "path": "../../packages/ui" },

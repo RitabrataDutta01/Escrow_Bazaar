@@ -1,6 +1,6 @@
 import { prisma } from '../../shared/infrastructure/database';
 import { TRPCError } from '@trpc/server';
-import { DisputeStatus, DisputeResolution, Prisma } from '@prisma/client';
+import { DisputeStatus, DisputeResolution, Prisma } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * DisputesService - Handles dispute creation, evidence, resolution, and management

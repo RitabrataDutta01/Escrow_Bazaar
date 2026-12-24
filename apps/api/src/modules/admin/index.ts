@@ -1,6 +1,6 @@
 import { prisma } from '../../shared/infrastructure/database';
 import { TRPCError } from '@trpc/server';
-import { UserRole, Prisma } from '@prisma/client';
+import { UserRole, Prisma } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * AdminService - Handles platform administration, user management, analytics, fee rules

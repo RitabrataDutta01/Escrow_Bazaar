@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { router, protectedProcedure } from '../../shared/api/trpc';
 import { notificationsService } from './index';
-import { NotificationType, NotificationChannel } from '@prisma/client';
+import { NotificationType, NotificationChannel } from '../generated/prisma/enums';
 
 /**
  * notificationsRouter - tRPC procedures for notification management

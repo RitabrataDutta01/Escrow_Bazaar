@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { TRPCError } from '@trpc/server';
 import { router, protectedProcedure, adminProcedure, publicProcedure } from '../../shared/api/trpc';
 import { marketplaceService, ListingFilters } from './index';
-import { ListingStatus, ListingType } from '@prisma/client';
+import { ListingStatus, ListingType } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * marketplaceRouter - tRPC procedures for marketplace listings, search, categories, and reviews

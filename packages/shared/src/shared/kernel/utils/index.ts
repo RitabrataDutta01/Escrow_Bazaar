@@ -1,3 +1,8 @@
+/**
+ * Shared Kernel - Utilities
+ * Common utility functions and types
+ */
+
 import { Encryption, encryption } from './encryption';
 
 // ============================================================================
@@ -179,6 +184,8 @@ export function sanitizeHtml(input: string): string {
 // ============================================================================
 // Export all
 // ============================================================================
+
+export { Encryption, encryption };
 
 export const Utils = {
   DateTime,

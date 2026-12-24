@@ -4,11 +4,11 @@
 generator client {
   provider = "prisma-client-js"
   output   = "../apps/api/src/generated/prisma"
+  packageName = "@escrow-pigeon/api/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ============================================================================
@@ -144,10 +144,6 @@ enum NotificationType {
   VERIFICATION_UPDATE
   SYSTEM
 }
-
-// ============================================================================
-// NEW ENUMS FOR P0-01 / P1-03
-// ============================================================================
 
 enum UserRole {
   USER
@@ -413,25 +409,6 @@ model Payout {
   @@map("payouts")
 }
 
-model StripeAccount {
-  id              String   @id @default(uuid())
-  userId          String   @unique
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  stripeAccountId String   @unique
-  status          String   @default("PENDING")
-  capabilities    Json     @default("{}")
-  chargesEnabled  Boolean  @default(false)
-  payoutsEnabled  Boolean  @default(false)
-  requirements    Json?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  payoutSchedules PayoutSchedule[]
-
-  @@index([userId])
-  @@map("stripe_accounts")
-}
-
 model LedgerEntry {
   id                  String          @id @default(uuid())
   dealId              String
@@ -560,14 +537,14 @@ model Listing {
 
 model Review {
   id          String     @id @default(uuid())
+  dealId      String
+  deal        Deal       @relation("DealReviews", fields: [dealId], references: [id])
   reviewerId  String
   reviewer    User       @relation("ReviewReviewer", fields: [reviewerId], references: [id])
   revieweeId  String
   reviewee    User       @relation("ReviewReviewee", fields: [revieweeId], references: [id])
   listingId   String?
   listing     Listing?   @relation("ListingReviews", fields: [listingId], references: [id])
-  dealId      String
-  deal        Deal       @relation("DealReviews", fields: [dealId], references: [id])
   rating      Int
   comment     String?
   isVerified  Boolean    @default(true)
@@ -619,7 +596,7 @@ model DomainEvent {
   eventVersion    Int      @default(1)
   payloadJson     Json
   metadataJson    Json     @default("{}")
-  correlationId   String?  // For correlation index
+  correlationId   String?
   createdAt       DateTime @default(now())
 
   @@index([aggregateType, aggregateId, id])
@@ -656,10 +633,6 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
-
-// ============================================================================
-// NEW MODELS FOR P0-01 / P1-03
-// ============================================================================
 
 model NotificationPreference {
   id            String   @id @default(uuid())
@@ -726,4 +699,23 @@ model PayoutSchedule {
   @@index([stripeAccountId])
   @@index([scheduledAt])
   @@map("payout_schedules")
+}
+
+model StripeAccount {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stripeAccountId String   @unique
+  status          String   @default("PENDING")
+  capabilities    Json     @default("{}")
+  chargesEnabled  Boolean  @default(false)
+  payoutsEnabled  Boolean  @default(false)
+  requirements    Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  payoutSchedules PayoutSchedule[]
+
+  @@index([userId])
+  @@map("stripe_accounts")
 }

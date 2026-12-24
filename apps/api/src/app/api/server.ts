@@ -41,8 +41,8 @@ export async function createServer() {
   });
 
   // Initialize Stripe
-  const stripe = new Stripe(config.stripeSecretKey, {
-    apiVersion: '2024-12-18.acacia',
+  const stripe = new Stripe(config.stripe.secretKey, {
+    apiVersion: '2026-12-16.endive',
     typescript: true,
   });
 
@@ -92,7 +92,6 @@ export async function createServer() {
     noSniff: true,
     hidePoweredBy: true,
     dnsPrefetchControl: { allow: false },
-    expectCt: { maxAge: 86400, enforce: true },
     originAgentCluster: true,
   });
 
@@ -113,7 +112,6 @@ export async function createServer() {
     timeWindow: config.rateLimit.default.windowMs,
     hook: 'onRequest',
     keyGenerator: (req) => req.ip,
-    errorMessage: 'Rate limit exceeded',
     allowList: config.nodeEnv === 'development' ? ['127.0.0.1', '::1'] : [],
   });
 
@@ -123,8 +121,7 @@ export async function createServer() {
     timeWindow: config.rateLimit.auth.windowMs,
     hook: 'onRequest',
     keyGenerator: (req) => `auth:${req.ip}`,
-    errorMessage: 'Too many auth attempts, please try again later',
-    match: (req) => req.url.startsWith('/api/trpc/auth.'),
+    allowList: config.nodeEnv === 'development' ? ['127.0.0.1', '::1'] : [],
   });
 
   // Stricter rate limit for payment endpoints
@@ -133,8 +130,7 @@ export async function createServer() {
     timeWindow: config.rateLimit.payment.windowMs,
     hook: 'onRequest',
     keyGenerator: (req) => `payment:${req.ip}`,
-    errorMessage: 'Too many payment requests, please try again later',
-    match: (req) => req.url.startsWith('/api/trpc/payments.'),
+    allowList: config.nodeEnv === 'development' ? ['127.0.0.1', '::1'] : [],
   });
 
   await server.register(fastifySwagger, {
@@ -181,17 +177,17 @@ export async function createServer() {
     const signature = request.headers['stripe-signature'];
     const config = getConfig();
 
-    if (!signature || !config.stripeWebhookSecret) {
+    if (!signature || !config.stripe.webhookSecret) {
       return reply.status(400).send({ error: 'Missing stripe signature or webhook secret' });
     }
 
     let event;
 
     try {
-      event = server.stripe.webhooks.constructEvent(
+      event = stripe.webhooks.constructEvent(
         request.body,
         signature,
-        config.stripeWebhookSecret
+        config.stripe.webhookSecret
       );
     } catch (err: any) {
       console.error('Webhook signature verification failed:', err.message);
@@ -268,4 +264,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   start();
 }
 
-export { createServer, start };
+export { start };

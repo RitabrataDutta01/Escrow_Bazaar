@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import { prisma } from '../../shared/infrastructure/database';
 import { TRPCError } from '@trpc/server';
 import { env } from '../../config/schema';
-import { DealState, PaymentStatus, Prisma } from '@prisma/client';
+import { DealState, PaymentStatus, Prisma } from '@escrow-pigeon/api/generated/prisma';
 
 /**
  * PaymentService - Handles all Stripe Connect payment operations for escrow
